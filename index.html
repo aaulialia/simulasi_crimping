@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulasi Crimping RJ45</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4ff;--panel:#fff;--ink:#0d1b4c;--mute:#4a5a8a;--acc:#0a73c4;--line:#bcd0f5;--ok:#12905a;--stage:#e3edff;--cable:#2b6cd8;--btn:#dbe7ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1148;--panel:#131e6b;--ink:#eaf3ff;--mute:#a9bde8;--acc:#5fd8ff;--line:#2f4bb5;--ok:#3ddc84;--stage:#0e1859;--cable:#2f6df0;--btn:#1b2a8a}}
+:root[data-theme="dark"]{--bg:#0a1148;--panel:#131e6b;--ink:#eaf3ff;--mute:#a9bde8;--acc:#5fd8ff;--line:#2f4bb5;--ok:#3ddc84;--stage:#0e1859;--cable:#2f6df0;--btn:#1b2a8a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 'Exo 2',system-ui,sans-serif}
+.app{max-width:780px;margin:0 auto;padding:16px}
+h1{font-size:clamp(22px,5vw,30px);line-height:1.15;margin:4px 0 2px}
+.sub{color:var(--mute);margin:0 0 14px}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border:2px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.on,button.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,g:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#sp{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+#sp button{flex:1 0 auto;padding:6px 10px;font-size:14px}
+#sp button.dn:not(.cur){border-color:var(--ok);color:var(--ok)}
+.guide{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.bot{font-size:28px;width:48px;height:48px;border-radius:50%;background:var(--acc);display:grid;place-items:center;flex:none}
+.bub{background:var(--panel);border:2px solid var(--line);border-radius:4px 14px 14px 14px;padding:8px 12px}
+.stage{background:var(--stage);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+#ctl{margin:12px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+label{display:block;font-weight:700}
+input[type=range]{width:100%;margin-top:6px;accent-color:var(--acc)}
+.h{color:var(--mute);margin:4px 0 0;font-size:14px}
+#fb{min-height:26px;font-weight:700;color:var(--acc);margin:8px 0}
+.nav{display:flex;justify-content:space-between;gap:8px}
+.t{font:600 13px 'Exo 2',sans-serif;fill:var(--mute)}
+.t.g{fill:var(--ok)}
+.jk{fill:var(--cable)}
+.cn{fill:rgba(130,200,255,.28);stroke:var(--acc);stroke-width:2}
+.ac{fill:var(--acc)}
+.ds{stroke:var(--acc);stroke-dasharray:5 4;stroke-width:1.5}
+.tk{stroke:var(--mute);stroke-width:1.5;fill:none}
+.jw{fill:#7d8bb5;stroke:var(--ink);stroke-width:1.5}
+.bx{fill:var(--panel);stroke:var(--line);stroke-width:2}
+.on{fill:var(--ok)}
+.off{fill:var(--line)}
+.sc{animation:sw .8s ease-in forwards}
+.jt{animation:jt .9s ease-in-out}
+.jb{animation:jb .9s ease-in-out}
+@keyframes sw{to{transform:translateY(135px)}}
+@keyframes jt{45%,60%{transform:translateY(14px)}}
+@keyframes jb{45%,60%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.sc,.jt,.jb{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<main class="app">
+<h1>Simulasi Crimping RJ45</h1>
+<p class="sub">Praktikum kabel LAN dalam 6 langkah. Selesaikan tiap langkah untuk lanjut.</p>
+<div id="sp"></div>
+<div class="guide"><div class="bot" aria-hidden="true">🤖</div><div class="bub" id="gd"></div></div>
+<div class="stage"><svg id="st" viewBox="0 0 640 250" role="img" aria-label="Ilustrasi simulasi crimping"></svg></div>
+<div id="ctl"></div>
+<p id="fb" aria-live="polite"></p>
+<div class="nav"><button id="bk">Mundur</button><button id="nx" class="pri">Lanjut</button></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const N=['Kupas','Susun','Potong','Masukkan','Crimping','Uji'];
+const G=['Kupas jaket kabel sepanjang 2–3 cm. Geser slider sampai tepat di area hijau.',
+'Susun kabel sesuai standar. Klik dua kabel untuk menukar posisinya.',
+'Ratakan ujung kabel dengan gunting atau tang. Sisakan ± 1,2 cm dari jaket.',
+'Dorong konektor RJ45 sampai ujung kabel menyentuh bagian depan konektor.',
+'Masukkan konektor ke tang crimping, lalu tekan sampai terdengar klik.',
+'Uji dengan LAN tester. Anggap ujung kedua sudah kamu crimping juga. Semua lampu harus menyala berurutan.'];
+const NM={wo:'Putih-Oranye',o:'Oranye',wg:'Putih-Hijau',g:'Hijau',wb:'Putih-Biru',b:'Biru',wn:'Putih-Coklat',n:'Coklat'};
+const COL={o:'#f28c1e',g:'#2fa84f',b:'#2b6fd6',n:'#8a5a2b'};
+const STD={B:['wo','o','wg','b','wb','g','wn','n'],A:['wg','g','wo','b','wb','o','wn','n']};
+const UN=[0,14,-8,22,6,-12,18,-4];
+const DEFS=Object.entries(COL).map(([c,v])=>`<pattern id="s${c}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#fff"/><rect width="6" height="12" fill="${v}"/></pattern>`).join('');
+const init=()=>({i:0,max:0,strip:0,std:'B',order:['o','n','wg','b','wo','wn','g','wb'],sel:-1,cut:false,busy:false,ins:0,crimped:false,cross:false,lit:0});
+let S=init(),tm;
+const T=()=>STD[S.std],JE=()=>420-S.strip*40,wy=i=>92+i*11,f=n=>String(n).replace('.',',');
+const fill=k=>k.length>1?`url(#s${k[1]})`:COL[k];
+const W=(k,i,x1,x2)=>`<rect x="${x1}" y="${wy(i)-4.5}" width="${Math.max(0,x2-x1)}" height="9" fill="${fill(k)}" stroke="#0005" stroke-width=".8"/>`;
+const conn=x=>`<rect class="cn" x="${x}" y="80" width="92" height="102" rx="6"/><rect class="cn" x="${x+26}" y="68" width="40" height="12" rx="3"/><rect class="ac" x="${x+86}" y="86" width="6" height="90"/>`;
+const ok=[()=>S.strip>=2&&S.strip<=3,()=>S.order.every((k,i)=>k==T()[i]),()=>S.cut,()=>S.ins>=100,()=>S.crimped,()=>true];
+const map=()=>S.cross?[2,5,0,3,4,1,6,7]:[0,1,2,3,4,5,6,7];
+
+function tester(){
+  const r=map().slice(0,S.lit);
+  const box=(x,y,l,on)=>`<rect class="bx" x="${x}" y="${y}" width="270" height="84" rx="10"/><text x="${x+14}" y="${y+22}" class="t">${l}</text>`+[...Array(8)].map((_,n)=>`<circle cx="${x+34+n*29}" cy="${y+50}" r="10" class="${on(n)?'on':'off'}"/><text x="${x+34+n*29}" y="${y+76}" text-anchor="middle" class="t">${n+1}</text>`).join('');
+  return box(20,24,'LAN tester (unit utama)',n=>n<S.lit)+box(350,142,'LAN tester (unit remote)',n=>r.includes(n))+`<path d="M290 66C330 66 310 184 350 184" fill="none" stroke="var(--acc)" stroke-width="5"/><text x="340" y="124" class="t">kabel hasil crimping</text>`;
+}
+
+function scene(){
+  const i=S.i;if(i==5)return tester();
+  const j=JE(),o=S.order,cx=j+48;
+  let s=`<defs>${DEFS}</defs><rect class="jk" x="10" y="80" width="${j-10}" height="102" rx="8"/><text x="26" y="136" class="t" style="fill:#fff">Kabel UTP</text>`;
+  if(i==0){
+    if(S.strip>0)o.forEach((k,n)=>s+=W(k,n,j,420+UN[n]));
+    s+=`<rect x="300" y="200" width="40" height="14" fill="#13a05a" opacity=".35"/><line x1="180" x2="420" y1="214" y2="214" class="tk"/><line x1="${j}" x2="${j}" y1="70" y2="198" class="ds"/>`;
+    for(let c=0;c<=6;c++){const x=420-c*40;s+=`<line x1="${x}" x2="${x}" y1="206" y2="222" class="tk"/><text x="${x}" y="240" text-anchor="middle" class="t">${c}</text>`}
+    s+=`<text x="430" y="240" class="t">cm</text><text x="320" y="194" text-anchor="middle" class="t g">2–3 cm</text>`;
+  }
+  if(i==1)o.forEach((k,n)=>{const g=k==T()[n];
+    s+=`<g data-i="${n}" tabindex="0" role="button" aria-label="Pin ${n+1} ${NM[k]}" style="cursor:pointer"><rect x="${j}" y="${wy(n)-5.5}" width="${620-j}" height="11" fill="transparent"/>`+W(k,n,j,420+UN[n])+(S.sel==n?`<rect x="${j-2}" y="${wy(n)-7}" width="${424-j}" height="14" rx="3" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`:'')+`<text x="462" y="${wy(n)+4.5}" class="t ${g?'g':''}">${n+1}. ${NM[k]} ${g?'✓':''}</text></g>`});
+  if(i==2){
+    o.forEach((k,n)=>s+=W(k,n,j,S.cut?cx:420+UN[n]));
+    s+=`<line x1="${cx}" x2="${cx}" y1="64" y2="200" class="ds"/><path d="M${j} 200v8h48v-8" class="tk"/><text x="${j+24}" y="226" text-anchor="middle" class="t">± 1,2 cm</text>`;
+    if(!S.cut)s+=`<text x="${cx-12}" y="66" font-size="26" style="fill:var(--ink)" class="${S.busy?'sc':''}">✂</text>`;
+  }
+  if(i==3){o.forEach((k,n)=>s+=W(k,n,j,cx));s+=conn(j-44+(100-S.ins)*1.9)}
+  if(i==4){const x=j-44;
+    o.forEach((k,n)=>s+=W(k,n,j,cx));
+    s+=conn(x);
+    o.forEach((k,n)=>s+=`<rect x="${x+44}" y="${wy(n)-4.5}" width="${S.crimped?9:15}" height="9" rx="1" fill="#e0b13a" stroke="#0006" stroke-width=".8"/>`+(S.crimped?`<circle cx="${x+48.5}" cy="${wy(n)}" r="2" fill="#3a2a00"/>`:''));
+    if(S.crimped)s+=`<rect x="${x+6}" y="88" width="14" height="86" rx="2" fill="#0005"/>`;
+    s+=`<g class="${S.busy?'jt':''}"><rect class="jw" x="${x-10}" y="24" width="112" height="30" rx="6"/></g><g class="${S.busy?'jb':''}"><rect class="jw" x="${x-10}" y="194" width="112" height="30" rx="6"/></g><text x="${x+112}" y="44" class="t">Tang crimping</text>`;
+  }
+  return s;
+}
+
+function FB(){
+  const i=S.i;
+  if(i==0)return S.strip==0?'Geser slider untuk mengupas jaket.':S.strip<2?`${f(S.strip)} cm. Terlalu pendek, kabel sulit disusun.`:S.strip<=3?`${f(S.strip)} cm. Pas! ✓`:`${f(S.strip)} cm. Terlalu panjang, kabel mudah kusut dan konektor tidak mengunci.`;
+  if(i==1){const c=S.order.filter((k,n)=>k==T()[n]).length;return c==8?`Urutan ${S.std=='B'?'T568B':'T568A'} sudah benar ✓`:`Benar ${c} dari 8 pin. Pin yang benar ditandai ✓.`}
+  if(i==2)return S.cut?'Ujung kabel sudah rata ✓':S.busy?'Memotong…':'Ujung kabel belum rata. Potong di garis putus-putus.';
+  if(i==3)return S.ins>=100?'Kabel masuk sampai ujung konektor ✓':`Konektor terpasang ${Math.round(S.ins)}%`;
+  if(i==4)return S.crimped?'Crimping berhasil ✓ Kontak logam menembus kabel dan penjepit mengunci jaket.':S.busy?'Menekan…':'Konektor belum di-crimping.';
+  return S.lit==0?'Tekan Mulai tes.':S.lit<8?'Menguji…':S.cross?'Lampu remote menyala 3, 6, 1, 4, 5, 2, 7, 8. Urutan tertukar, ini kabel Cross yang benar ✓':'Lampu menyala 1 sampai 8 berurutan di kedua unit. Kabel Straight berfungsi ✓';
+}
+
+function draw(){
+  if(S.i<5&&ok[S.i]()&&S.max<=S.i)S.max=S.i+1;
+  $('#st').innerHTML=scene();$('#fb').textContent=FB();$('#gd').textContent=G[S.i];
+  $('#sp').innerHTML=N.map((n,k)=>`<button data-g="${k}" class="${k==S.i?'cur':''} ${k<S.max?'dn':''}" ${k>S.max?'disabled':''}>${k+1}. ${n}</button>`).join('');
+  $('#bk').disabled=S.i==0;
+  $('#nx').textContent=S.i==5?'Ulangi simulasi':'Lanjut';
+  $('#nx').disabled=S.i<5&&S.i>=S.max;
+}
+
+function ctl(){
+  const b=(a,t,c)=>`<button ${a} class="${c?'on':''}">${t}</button>`;
+  $('#ctl').innerHTML=[
+    `<label>Kupas jaket: <span id="v">${f(S.strip)}</span> cm<input type="range" id="r" min="0" max="6" step="0.5" value="${S.strip}"></label>`,
+    `<div class="row">${b('data-std="B"','T568B',S.std=='B')}${b('data-std="A"','T568A',S.std=='A')}<button id="sh">Acak ulang</button></div><p class="h">Klik dua kabel di gambar untuk menukar posisinya.</p>`,
+    `<button class="pri" id="go">✂ Potong kabel</button>`,
+    `<label>Dorong konektor: <span id="v">${Math.round(S.ins)}</span>%<input type="range" id="r" min="0" max="100" value="${S.ins}"></label>`,
+    `<button class="pri" id="go">Tekan tang crimping</button>`,
+    `<div class="row">${b('data-x="0"','Ujung kedua sama (Straight)',!S.cross)}${b('data-x="1"','Ujung kedua beda (Cross)',S.cross)}</div><button class="pri" id="go">Mulai tes</button>`
+  ][S.i];
+}
+
+function go(n){clearInterval(tm);S.busy=false;S.i=n;S.sel=-1;S.lit=0;ctl();draw()}
+function pick(n){
+  if(S.sel<0)S.sel=n;else if(S.sel==n)S.sel=-1;
+  else{[S.order[S.sel],S.order[n]]=[S.order[n],S.order[S.sel]];S.sel=-1}
+  draw();
+}
+function act(){
+  if(S.busy)return;
+  if(S.i==2||S.i==4){S.busy=true;draw();setTimeout(()=>{S.busy=false;S.i==2?S.cut=true:S.crimped=true;draw()},900)}
+  if(S.i==5){clearInterval(tm);S.lit=0;draw();tm=setInterval(()=>{S.lit++;draw();if(S.lit>=8)clearInterval(tm)},450)}
+}
+
+$('#st').addEventListener('click',e=>{const g=e.target.closest('[data-i]');if(g&&S.i==1)pick(+g.dataset.i)});
+$('#st').addEventListener('keydown',e=>{const g=e.target.closest('[data-i]');if(g&&S.i==1&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(+g.dataset.i)}});
+$('#ctl').addEventListener('input',e=>{
+  if(e.target.id!='r')return;const v=+e.target.value;
+  if(S.i==0){S.strip=v;$('#v').textContent=f(v)}
+  else{S.ins=v>=98?100:v;if(v>=98)e.target.value=100;$('#v').textContent=Math.round(S.ins)}
+  draw();
+});
+$('#ctl').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.std){S.std=b.dataset.std;S.sel=-1;ctl();draw()}
+  else if(b.id=='sh'){do{S.order.sort(()=>Math.random()-.5)}while(ok[1]());S.sel=-1;draw()}
+  else if(b.dataset.x){clearInterval(tm);S.cross=b.dataset.x=='1';S.lit=0;ctl();draw()}
+  else if(b.id=='go')act();
+});
+$('#sp').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.g)});
+$('#bk').onclick=()=>go(S.i-1);
+$('#nx').onclick=()=>{if(S.i==5){S=init();go(0)}else go(S.i+1)};
+go(0);
+</script>
+</body>
+</html>
