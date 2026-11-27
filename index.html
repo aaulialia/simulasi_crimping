@@ -6,35 +6,38 @@
 <title>Simulasi Crimping RJ45</title>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef4ff;--panel:#fff;--ink:#0d1b4c;--mute:#4a5a8a;--acc:#0a73c4;--line:#bcd0f5;--ok:#12905a;--stage:#e3edff;--cable:#2b6cd8;--btn:#dbe7ff;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f2f6fc;--panel:#fff;--ink:#14233b;--mute:#63748c;--acc:#087f8c;--line:#dce6ef;--ok:#15845b;--stage:#e8f5f5;--cable:#2b6cd8;--btn:#edf3f7;--shadow:0 16px 40px #18365312;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1148;--panel:#131e6b;--ink:#eaf3ff;--mute:#a9bde8;--acc:#5fd8ff;--line:#2f4bb5;--ok:#3ddc84;--stage:#0e1859;--cable:#2f6df0;--btn:#1b2a8a}}
 :root[data-theme="dark"]{--bg:#0a1148;--panel:#131e6b;--ink:#eaf3ff;--mute:#a9bde8;--acc:#5fd8ff;--line:#2f4bb5;--ok:#3ddc84;--stage:#0e1859;--cable:#2f6df0;--btn:#1b2a8a}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 'Exo 2',system-ui,sans-serif}
-.app{max-width:780px;margin:0 auto;padding:16px}
-h1{font-size:clamp(22px,5vw,30px);line-height:1.15;margin:4px 0 2px}
-.sub{color:var(--mute);margin:0 0 14px}
-button{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border:2px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+body{margin:0;background:radial-gradient(ellipse at 80% 0%,#d8f0ef 0,transparent 38%),var(--bg);color:var(--ink);font:500 16px/1.5 'Exo 2',system-ui,sans-serif}
+.app{max-width:900px;margin:0 auto;padding:clamp(16px,4vw,34px)}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.12;margin:4px 0 6px;letter-spacing:-.03em}
+.sub{color:var(--mute);margin:0 0 22px}
+.eyebrow{color:var(--acc);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top-tag{border:1px solid var(--line);border-radius:999px;background:var(--panel);padding:6px 11px;color:var(--mute);font-size:12px;font-weight:700;white-space:nowrap}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:12px;padding:9px 15px;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 7px 16px #12364b18}
+button:not(:disabled):active{transform:translateY(0) scale(.98)}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.on,button.cur{background:var(--acc);border-color:var(--acc);color:#fff}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 button:focus-visible,g:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#sp{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
-#sp button{flex:1 0 auto;padding:6px 10px;font-size:14px}
+#sp{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:14px;scrollbar-width:thin}
+#sp button{flex:1 0 auto;padding:8px 12px;font-size:13px;border-radius:999px}
 #sp button.dn:not(.cur){border-color:var(--ok);color:var(--ok)}
-.guide{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.guide{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px}
 .bot{font-size:28px;width:48px;height:48px;border-radius:50%;background:var(--acc);display:grid;place-items:center;flex:none}
 .bub{background:var(--panel);border:2px solid var(--line);border-radius:4px 14px 14px 14px;padding:8px 12px}
-.stage{background:var(--stage);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.stage{background:linear-gradient(145deg,var(--stage),var(--panel));border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);transition:background .3s}
 svg{display:block;width:100%;height:auto}
-#ctl{margin:12px 0 4px}
+#ctl{margin:16px 0 4px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 label{display:block;font-weight:700}
 input[type=range]{width:100%;margin-top:6px;accent-color:var(--acc)}
 .h{color:var(--mute);margin:4px 0 0;font-size:14px}
-#fb{min-height:26px;font-weight:700;color:var(--acc);margin:8px 0}
+#fb{min-height:26px;font-weight:700;color:var(--acc);margin:14px 0;padding:10px 13px;border-radius:12px;background:color-mix(in srgb,var(--acc) 8%,var(--panel));}
 #wire-tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
 .wire-list,.pin-list{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
 .wire-list h3,.pin-list h3{margin:0 0 8px;font-size:15px}
@@ -44,7 +47,12 @@ input[type=range]{width:100%;margin-top:6px;accent-color:var(--acc)}
 .wire-buttons button.placed{border-color:var(--ok)}
 .wire-dot{display:inline-block;width:15px;height:8px;border:1px solid #555;border-radius:3px;margin-right:5px;vertical-align:middle}
 .help{background:var(--stage);border-left:4px solid var(--acc);border-radius:6px;padding:8px 10px;margin:8px 0}
-@media(max-width:520px){#wire-tools{grid-template-columns:1fr}.app{padding:12px}}
+@media(max-width:520px){#wire-tools{grid-template-columns:1fr}.app{padding:16px}.top-tag{font-size:11px}.nav button{flex:1}}
+.progress{height:5px;background:var(--line);border-radius:9px;overflow:hidden;margin:0 0 14px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#42b883);border-radius:inherit;transition:width .4s ease}
+.step-caption{font-size:12px;color:var(--mute);font-weight:700;margin:0 0 7px}
+.bot{box-shadow:0 5px 14px color-mix(in srgb,var(--acc) 25%,transparent)}
+.bub{box-shadow:0 4px 16px #1836530c}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important}}
 .nav{display:flex;justify-content:space-between;gap:8px}
 .t{font:600 13px 'Exo 2',sans-serif;fill:var(--mute)}
 .t.g{fill:var(--ok)}
@@ -69,8 +77,9 @@ input[type=range]{width:100%;margin-top:6px;accent-color:var(--acc)}
 </head>
 <body>
 <main class="app">
-<h1>Simulasi Crimping RJ45</h1>
+<div class="top"><div><div class="eyebrow">LAB JARINGAN · INTERAKTIF</div><h1>Simulasi Crimping RJ45</h1></div><span class="top-tag">● Praktikum virtual</span></div>
 <p class="sub">Praktikum kabel LAN dalam 6 langkah. Selesaikan tiap langkah untuk lanjut.</p>
+<div class="step-caption" id="step-caption">LANGKAH 1 DARI 6</div><div class="progress" aria-label="Progres simulasi"><i id="progress-bar"></i></div>
 <div id="sp"></div>
 <div class="guide"><div class="bot" aria-hidden="true">🤖</div><div class="bub" id="gd"></div></div>
 <div class="stage"><svg id="st" viewBox="0 0 640 250" role="img" aria-label="Ilustrasi simulasi crimping"></svg></div>
@@ -91,13 +100,13 @@ const NM={wo:'Putih-Oranye',o:'Oranye',wg:'Putih-Hijau',g:'Hijau',wb:'Putih-Biru
 const COL={o:'#f28c1e',g:'#2fa84f',b:'#2b6fd6',n:'#8a5a2b'};
 const STD={B:['wo','o','wg','b','wb','g','wn','n'],A:['wg','g','wo','b','wb','o','wn','n']};
 const UN=[0,14,-8,22,6,-12,18,-4];
-const DEFS=Object.entries(COL).map(([c,v])=>`<pattern id="s${c}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#fff"/><rect width="6" height="12" fill="${v}"/></pattern>`).join('');
+const DEFS=`<linearGradient id="shadow" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><filter id="lift" x="-.2" y="-.2" width="1.4" height="1.6"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".25"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="wire-o" x2="0" y2="1"><stop stop-color="#ffd5a0"/><stop offset=".35" stop-color="#f28c1e"/><stop offset="1" stop-color="#a94e08"/></linearGradient><linearGradient id="wire-g" x2="0" y2="1"><stop stop-color="#b6f2bd"/><stop offset=".35" stop-color="#2fa84f"/><stop offset="1" stop-color="#12602a"/></linearGradient><linearGradient id="wire-b" x2="0" y2="1"><stop stop-color="#b5d8ff"/><stop offset=".35" stop-color="#2b6fd6"/><stop offset="1" stop-color="#123c8c"/></linearGradient><linearGradient id="wire-n" x2="0" y2="1"><stop stop-color="#ddb997"/><stop offset=".35" stop-color="#8a5a2b"/><stop offset="1" stop-color="#4b2d18"/></linearGradient>${Object.entries(COL).map(([c,v])=>`<pattern id="s${c}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="url(#wire-${c})"/><rect width="6" height="12" fill="#fff" opacity=".9"/></pattern>`).join('')}`;
 const init=()=>({i:0,max:0,strip:0,std:'B',order:['o','n','wg','b','wo','wn','g','wb'],sel:-1,wireSel:-1,cut:false,busy:false,ins:0,crimped:false,cross:false,lit:0});
 let S=init(),tm;
 const T=()=>STD[S.std],JE=()=>420-S.strip*40,wy=i=>92+i*11,f=n=>String(n).replace('.',',');
 const fill=k=>k.length>1?`url(#s${k[1]})`:COL[k];
-const W=(k,i,x1,x2)=>`<rect x="${x1}" y="${wy(i)-4.5}" width="${Math.max(0,x2-x1)}" height="9" fill="${fill(k)}" stroke="#0005" stroke-width=".8"/>`;
-const conn=x=>`<rect class="cn" x="${x}" y="80" width="92" height="102" rx="6"/><path d="M${x+8} 92h76v72H${x+8}z" fill="none" stroke="var(--line)" stroke-width="2"/><rect class="cn" x="${x+26}" y="68" width="40" height="12" rx="3"/><rect class="ac" x="${x+86}" y="86" width="6" height="90"/><path d="M${x+8} 182h76l-8 10H${x+16}z" fill="var(--line)" opacity=".65"/>`;
+const W=(k,i,x1,x2)=>`<g filter="url(#lift)"><rect x="${x1}" y="${wy(i)-4.5}" width="${Math.max(0,x2-x1)}" height="9" rx="4.5" fill="${k.length>1?fill(k):`url(#wire-${k})`}" stroke="#12233b" stroke-opacity=".3" stroke-width=".8"/><path d="M${x1} ${wy(i)-2.5}H${x2}" stroke="#fff" stroke-opacity=".6" stroke-width="1" stroke-linecap="round"/></g>`;
+const conn=x=>`<g filter="url(#lift)"><path d="M${x+5} 84h82q5 0 5 5v84l-9 13h-70l-8-10z" fill="#aee9f4" fill-opacity=".38" stroke="#56aabd" stroke-width="2"/><path d="M${x+12} 92h67v64h-67z" fill="#e8fbff" fill-opacity=".22" stroke="#fff" stroke-opacity=".8" stroke-width="2"/><path d="M${x+18} 87h55" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/><path d="M${x+27} 77q0-8 8-8h24q8 0 8 8v7h-40z" fill="#bdeefa" fill-opacity=".55" stroke="#56aabd" stroke-width="1.5"/><path d="M${x+84} 88h8v86h-8z" fill="#edc657" stroke="#9f751c" stroke-width="1"/><path d="M${x+86} 91v78" stroke="#fff0a2" stroke-width="2"/><path d="M${x+9} 181h78l-7 10h-64z" fill="#2c6e8e" fill-opacity=".28" stroke="#fff" stroke-opacity=".55"/></g>`;
 const ok=[()=>S.strip>=2&&S.strip<=3,()=>S.order.every((k,i)=>k==T()[i]),()=>S.cut,()=>true,()=>true,()=>true];
 const map=()=>S.cross?[2,5,0,3,4,1,6,7]:[0,1,2,3,4,5,6,7];
 
@@ -124,7 +133,7 @@ function tester(){
 function scene(){
   const i=S.i;if(i==5)return tester();
   const j=JE(),o=S.order,cx=j+48;
-  let s=`<defs>${DEFS}</defs><rect class="jk" x="10" y="80" width="${j-10}" height="102" rx="8"/><text x="26" y="136" class="t" style="fill:#fff">Kabel UTP</text>`;
+  let s=`<defs>${DEFS}<linearGradient id="jack3d" x2="0" y2="1"><stop stop-color="#83baff"/><stop offset=".22" stop-color="#397bd0"/><stop offset=".55" stop-color="#2059aa"/><stop offset="1" stop-color="#0c326c"/></linearGradient></defs><rect x="10" y="80" width="${j-10}" height="102" rx="18" fill="url(#jack3d)" stroke="#123d7b" stroke-width="1.5" filter="url(#lift)"/><path d="M24 89H${Math.max(25,j-15)}" stroke="#d8edff" stroke-width="5" stroke-linecap="round" opacity=".35"/><path d="M24 173H${Math.max(25,j-15)}" stroke="#071f4d" stroke-width="5" stroke-linecap="round" opacity=".3"/><text x="26" y="136" class="t" style="fill:#fff">Kabel UTP</text>`;
   if(i==0){
     if(S.strip>0)o.forEach((k,n)=>s+=W(k,n,j,420+UN[n]));
     s+=`<rect x="300" y="200" width="40" height="14" fill="#13a05a" opacity=".35"/><line x1="180" x2="420" y1="214" y2="214" class="tk"/><line x1="${j}" x2="${j}" y1="70" y2="198" class="ds"/>`;
@@ -167,6 +176,8 @@ function FB(){
 
 function draw(){
   if(S.i<5&&ok[S.i]()&&S.max<=S.i)S.max=S.i+1;
+  $('#step-caption').textContent=`LANGKAH ${S.i+1} DARI 6 · ${Math.round(S.i/5*100)}%`;
+  $('#progress-bar').style.width=`${S.i/5*100}%`;
   $('#st').innerHTML=scene();$('#fb').textContent=FB();$('#gd').textContent=G[S.i];
   $('#sp').innerHTML=N.map((n,k)=>`<button data-g="${k}" class="${k==S.i?'cur':''} ${k<S.max?'dn':''}" ${k>S.max?'disabled':''}>${k+1}. ${n}</button>`).join('');
   $('#bk').disabled=S.i==0;
